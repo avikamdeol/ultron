@@ -1,0 +1,10 @@
+.env
+settings.json
+history.json
+voice_cache/
+generated/
+screenshots/
+__pycache__/
+*.pyc
+venv/
+.DS_Store
