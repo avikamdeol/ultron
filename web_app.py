@@ -102,15 +102,24 @@ class UltronHandler(BaseHTTPRequestHandler):
             sys.stderr.write(f"[ULTRON] {self.address_string()} - {format % args}\n")
 
     def _send_bytes(self, body: bytes, content_type: str, status: int = 200, extra_headers: dict = None):
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        if extra_headers:
-            for k, v in extra_headers.items():
-                self.send_header(k, v)
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            if extra_headers:
+                for k, v in extra_headers.items():
+                    self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError):
+            pass
+
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError):
+            pass
 
     def _send_json(self, payload: dict, status: int = 200):
         body = json.dumps(payload, default=str).encode("utf-8")
@@ -454,12 +463,23 @@ def _open_app_window(url: str):
     webbrowser.open(url)
 
 
+class QuietThreadingHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def handle_error(self, request, client_address):
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def run_server(port: int = None, open_browser: bool = True):
     ensure_config_dir()
     SHOTS_DIR.mkdir(parents=True, exist_ok=True)
     preferred = port or int(load_settings().get("web_port", 8770))
     chosen_port = _find_free_port(preferred)
-    server = ThreadingHTTPServer(("127.0.0.1", chosen_port), UltronHandler)
+    server = QuietThreadingHTTPServer(("127.0.0.1", chosen_port), UltronHandler)
     actual_port = server.server_address[1]
     url = f"http://127.0.0.1:{actual_port}"
 
