@@ -24,12 +24,18 @@ elif [ ! -f "$INSTALL_DIR/main.py" ]; then
   git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
 fi
 
-if [ ! -d "$INSTALL_DIR/venv" ]; then
+if [ -L "$INSTALL_DIR/venv" ] || [ ! -d "$INSTALL_DIR/venv" ] || [ ! -w "$INSTALL_DIR/venv/bin/pip" ]; then
+  echo "  [*] Creating fresh user-owned virtual environment..."
+  rm -f "$INSTALL_DIR/venv" 2>/dev/null || true
+  if [ -d "$INSTALL_DIR/venv" ] && [ ! -w "$INSTALL_DIR/venv" ]; then
+    mv "$INSTALL_DIR/venv" "$INSTALL_DIR/venv.old.$(date +%s)"
+  fi
   python3 -m venv "$INSTALL_DIR/venv"
 fi
 
-"$INSTALL_DIR/venv/bin/pip" install --quiet --upgrade pip
-"$INSTALL_DIR/venv/bin/pip" install --quiet -r "$INSTALL_DIR/requirements.txt"
+echo "  [*] Installing dependencies..."
+"$INSTALL_DIR/venv/bin/python3" -m pip install --quiet --upgrade pip
+"$INSTALL_DIR/venv/bin/python3" -m pip install --quiet -r "$INSTALL_DIR/requirements.txt"
 
 mkdir -p "$BIN_DIR" "$INSTALL_DIR/voice_cache" "$INSTALL_DIR/generated" "$INSTALL_DIR/screenshots"
 cat <<'LAUNCHER' > "$BIN_DIR/ultron"
