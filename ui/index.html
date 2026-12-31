@@ -277,30 +277,6 @@
       overflow: hidden;
     }
 
-    /* Futuristic 3D Holographic Display Pedestal & Framing */
-    .holo-pedestal {
-      position: absolute;
-      bottom: -8px;
-      left: 50%;
-      transform: translateX(-50%) perspective(460px) rotateX(74deg);
-      width: 68%;
-      height: 110px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(var(--state-rgb), 0.42);
-      background: radial-gradient(circle, rgba(var(--state-rgb), 0.22) 0%, rgba(239, 68, 68, 0.06) 48%, transparent 72%);
-      box-shadow: 0 0 42px rgba(var(--state-rgb), 0.34), inset 0 0 28px rgba(251, 146, 60, 0.22);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .holo-pedestal::after {
-      content: "";
-      position: absolute;
-      inset: 14px;
-      border-radius: 50%;
-      border: 1px dashed rgba(254, 215, 170, 0.38);
-      animation: spinSlow 18s linear infinite reverse;
-    }
-
     .wake-pill {
       display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
       border-radius: 999px; font-family: var(--font-mono); font-size: 0.65rem;
@@ -656,7 +632,6 @@
           <div class="hud-callout bl"><span>AUDIO SYNC</span><strong id="hudDb">-40.0 dB</strong></div>
           <div class="hud-callout br"><span>SYSTEM LOAD</span><strong id="hudCpu">CPU --%</strong></div>
 
-          <div class="holo-pedestal" aria-hidden="true"></div>
           <div class="holo-rig" id="holoRig">
             <img id="ultronPortrait" class="robot-img-layer visible" src="/assets/ultron_hd.jpg" alt="U.L.T.R.O.N. Ultra-HD closed jaw" draggable="false" />
             <img id="ultronOpenPortrait" class="robot-open-layer" src="/assets/ultron_hd_open.jpg" alt="" aria-hidden="true" draggable="false" />
