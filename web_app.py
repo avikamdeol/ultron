@@ -400,7 +400,7 @@ class UltronHandler(BaseHTTPRequestHandler):
                 k: data[k] for k in (
                     "groq_model", "tts_provider", "elevenlabs_voice_id", "elevenlabs_model",
                     "elevenlabs_stability", "elevenlabs_similarity", "elevenlabs_style",
-                    "auto_speak", "avatar_mode", "confirm_destructive", "hands_free",
+                    "auto_speak", "avatar_mode", "confirm_destructive", "wake_word_enabled", "speech_lang",
                 ) if k in data
             }
             if s_updates:

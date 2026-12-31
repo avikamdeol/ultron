@@ -56,9 +56,11 @@ def humanize_for_speech(text: str, max_chars: int = 460) -> str:
     s = re.sub(r"#{1,6}\s+", "", s)
     s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     s = re.sub(r"^[\s•\-*]+", "", s, flags=re.MULTILINE)
-    s = re.sub(r"[^\x00-\x7F]+", " ", s)
+    # Preserve ASCII + Hindi Devanagari (\u0900-\u097F) + natural punctuation (—, …, ।)
+    s = re.sub(r"[^\x00-\x7F\u0900-\u097F—…।]+", " ", s)
 
-    # Humanize common acronyms/symbols so speech sounds smooth
+    # Humanize common acronyms/symbols so speech sounds smooth in English & Hinglish
+    s = s.replace("U.L.T.R.O.N.", "Ultron")
     s = s.replace("J.A.R.V.I.S.", "Jarvis")
     s = s.replace("CPU", "C P U")
     s = s.replace("RAM", "ram")
@@ -69,14 +71,14 @@ def humanize_for_speech(text: str, max_chars: int = 460) -> str:
     s = re.sub(r"\n+", "... ", s)
 
     # Natural breathing pause after introductory greetings/transitions
-    s = re.sub(r"\b(Well|Alright|Okay|Sure|Got it|Done|Of course|Right|Look),\s+", r"\1... ", s)
+    s = re.sub(r"\b(Well|Alright|Okay|Sure|Got it|Done|Of course|Right|Look|Haan|Accha|Theek hai),\s+", r"\1... ", s, flags=re.IGNORECASE)
     s = re.sub(r"\s+", " ", s).strip()
     s = re.sub(r"\.{4,}", "...", s)
     s = re.sub(r"\.\s*\.\.\.", "...", s)
 
     if max_chars and len(s) > max_chars:
         cut = s[:max_chars]
-        last_stop = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "), cut.rfind("... "))
+        last_stop = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "), cut.rfind("। "), cut.rfind("... "))
         if last_stop > max_chars * 0.45:
             s = cut[: last_stop + (3 if cut[last_stop : last_stop + 3] == "..." else 1)]
         else:
@@ -300,6 +302,31 @@ def _alignment_to_visemes(alignment: dict) -> list:
                 spec = ("rr", 0.34, 0.30, 0.52, 0.12, 0.0)
             elif ch in ("k", "g", "h", "j"):
                 spec = ("kg", 0.44, 0.42, 0.16, 0.25, 0.0)
+            # ─── Hindi Devanagari Lip-Sync Visemes ───
+            elif ch in ("अ", "आ", "ा"):
+                spec = ("ah", 0.90, 0.60, 0.08, 0.18, 0.0)
+            elif ch in ("इ", "ई", "ि", "ी"):
+                spec = ("ee", 0.36, 0.90, 0.0, 0.45, 0.0)
+            elif ch in ("ए", "ऐ", "े", "ै"):
+                spec = ("eh", 0.56, 0.78, 0.0, 0.32, 0.0)
+            elif ch in ("ओ", "औ", "ो", "ौ"):
+                spec = ("oh", 0.66, 0.18, 0.88, 0.0, 0.0)
+            elif ch in ("उ", "ऊ", "ु", "ू"):
+                spec = ("oo", 0.42, 0.12, 0.95, 0.0, 0.0)
+            elif ch in ("प", "फ", "ब", "भ", "म"):
+                spec = ("mbp", 0.02, 0.36, 0.08, 0.0, 1.0)
+            elif ch in ("व",):
+                spec = ("fv", 0.18, 0.62, 0.0, 0.88, 0.0)
+            elif ch in ("त", "थ", "द", "ध", "न", "ट", "ठ", "ड", "ढ", "ण", "ल"):
+                spec = ("td", 0.34, 0.52, 0.0, 0.56, 0.0)
+            elif ch in ("स", "श", "ष", "ज", "ज़", "च", "छ"):
+                spec = ("sz", 0.20, 0.66, 0.0, 0.92, 0.0)
+            elif ch in ("र",):
+                spec = ("rr", 0.34, 0.30, 0.52, 0.12, 0.0)
+            elif ch in ("क", "ख", "ग", "घ", "ह", "य"):
+                spec = ("kg", 0.46, 0.44, 0.14, 0.24, 0.0)
+            elif "\u0900" <= ch <= "\u097f" and ch not in ("।", "्", "ं", "ँ", "ः"):
+                spec = ("eh", 0.48, 0.56, 0.10, 0.25, 0.0)
             else:
                 spec = ("rest", 0.0, 0.0, 0.0, 0.0, 0.0)
             i += 1
